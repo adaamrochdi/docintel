@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./mlruns:/app/mlruns
+      - ./chroma_db:/app/chroma_db
+    environment:
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - MLFLOW_TRACKING_URI=file:///app/mlruns
+      - CHROMA_PATH=/app/chroma_db
+      - MLFLOW_RUN_ID=${MLFLOW_RUN_ID:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
